@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="VetDoz">
+<meta name="theme-color" content="#0f766e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>VetDoz – Doz ve Sıvı Hesaplayıcı</title>
+<style>
+:root{--bg:#f4f7f7;--card:#fff;--tx:#10201f;--mu:#5b6b69;--ac:#0f766e;--ac2:#d9f0ee;--bd:#d3dedd;--wb:#fef3c7;--wt:#8a4b08;--eb:#fee2e2;--et:#b91c1c;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1716;--card:#15231f;--tx:#e6f1ef;--mu:#93a8a4;--ac:#2dd4bf;--ac2:#12332f;--bd:#26403b;--wb:#3a2c0b;--wt:#fcd34d;--eb:#401616;--et:#fca5a5;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1716;--card:#15231f;--tx:#e6f1ef;--mu:#93a8a4;--ac:#2dd4bf;--ac2:#12332f;--bd:#26403b;--wb:#3a2c0b;--wt:#fcd34d;--eb:#401616;--et:#fca5a5;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:24px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--bg);padding:10px 12px 6px;border-bottom:1px solid var(--bd)}
+h1{font-size:18px;margin:0 0 8px;color:var(--ac);display:flex;justify-content:space-between;align-items:center}
+h1 button{font:inherit;font-size:13px;font-weight:500;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:5px 12px}
+.pt{display:flex;gap:8px;align-items:stretch}
+.seg{display:flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;flex:1}
+.seg button{flex:1;border:0;background:var(--card);color:var(--tx);font:inherit;padding:10px 4px}
+.seg button.on{background:var(--ac);color:#fff;font-weight:600}
+.kg{width:38%;display:flex;align-items:center;gap:4px}
+.kg input{width:100%}
+.tabs{display:flex;gap:6px;padding:10px 12px 0}
+.tabs button{flex:1;border:1px solid var(--bd);background:var(--card);color:var(--tx);font:inherit;font-size:14px;padding:9px 2px;border-radius:10px}
+.tabs button.on{background:var(--ac2);border-color:var(--ac);color:var(--ac);font-weight:600}
+main{padding:10px 12px}
+section{display:none}section.on{display:block}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:12px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 8px}
+label{display:block;font-size:13px;color:var(--mu);margin-bottom:8px}
+input,select{width:100%;font:inherit;font-size:16px;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin-top:3px}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.res{background:var(--ac2);border-radius:12px;padding:10px 12px;margin-top:4px;font-size:14px}
+.big{font-size:26px;font-weight:700;color:var(--ac)}
+.w{background:var(--wb);color:var(--wt);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px}
+.e{background:var(--eb);color:var(--et);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px}
+.n{color:var(--mu);font-size:12px;margin-top:6px}
+.res b{font-weight:600}
+</style></head><body>
+<div class="top"><h1>VetDoz<button id=tb type=button>◐ Otomatik</button></h1>
+<div class="pt"><div class="seg"><button data-sp="dog" class="on">Köpek</button><button data-sp="cat">Kedi</button></div>
+<label class="kg" style="margin:0"><input id="kg" type="number" inputmode="decimal" step="any" min="0" placeholder="kg" style="margin:0"><span>kg</span></label></div></div>
+<div class="tabs"><button data-t="s1" class="on">İlaç dozu</button><button data-t="s2">Seruma ilaç</button><button data-t="s3">Sıvı planı</button></div>
+<main>
+<section id="s1" class="on"><div class="card">
+<label>Ara<input id=q type=search placeholder='İlaç veya etken madde'></label>
+<label>İlaç<select id="drug" onchange="setDose();calc()"></select></label>
+<div class="row"><label>Doz (mg/kg)<input id="dose" type="number" inputmode="decimal" step="any"></label>
+<label>Konsantrasyon (mg/mL)<input id="conc" type="number" inputmode="decimal" step="any"></label></div>
+<div id="r1" class="res"></div><div class="n">Konsantrasyonu ürün etiketine göre düzelt. Tablet/kapsül için alana mg/tablet yaz: çıktıdaki “mL” adet olur. IU ve MU ile dozlanan ilaçlarda çıktıdaki “mg” o birimdir.</div></div></section>
+
+<section id="s2"><div class="card"><h2>Sürekli infüzyon (CRI): torbaya eklenecek miktar</h2>
+<label>İlaç<select id="pre" onchange="setPre();calc()"></select></label>
+<div class="row"><label>Doz<input id="cd" type="number" inputmode="decimal" step="any"></label>
+<label>Birim<select id="cu" onchange="calc()"></select></label></div>
+<div class="row"><label>Stok konsantrasyon (mg/mL veya IU/mL)<input id="cc" type="number" inputmode="decimal" step="any"></label></div>
+<div class="row"><label>Torba hacmi (mL)<input id="cv" type="number" inputmode="decimal" step="any" value="500"></label>
+<label>Sıvı hızı (mL/saat)<input id="cr" type="number" inputmode="decimal" step="any" value="20"></label></div>
+<div id="r2" class="res"></div><div id="n2" class="n"></div></div></section>
+
+<section id="s3">
+<div class="card"><h2>Sıvı ihtiyacı ve damla hızı</h2>
+<div class="row"><label>Dehidrasyon (%)<input id="dh" type="number" inputmode="decimal" step="any" value="5"></label>
+<label>Açığı kaç saatte (saat)<input id="dhh" type="number" inputmode="decimal" step="any" value="12"></label></div>
+<div class="row"><label>Devam eden kayıp (mL/gün)<input id="og" type="number" inputmode="decimal" step="any" value="0"></label>
+<label>Set (damla/mL)<select id="gs"><option>10</option><option>15</option><option selected>20</option><option>60</option></select></label></div>
+<div id="r3" class="res"></div></div>
+
+<div class="card"><h2>Potasyum (KCl) ilavesi</h2>
+<div class="row"><label>Serum K⁺ (mmol/L)<input id="k" type="number" inputmode="decimal" step="any" placeholder="örn. 2.8"></label>
+<label>Hedef (mEq/L)<input id="kt" type="number" inputmode="decimal" step="any" value="20"></label></div>
+<div class="row"><label>Torba (mL)<input id="kv" type="number" inputmode="decimal" step="any" value="500"></label>
+<label>Hız (mL/saat)<input id="kr" type="number" inputmode="decimal" step="any" value="20"></label></div>
+<label>KCl stok<select id="kc"><option value="2">%14.9 (2 mEq/mL)</option><option value="1">%7.45 (1 mEq/mL)</option></select></label>
+<div id="r4" class="res"></div></div>
+
+<div class="card"><h2>Dekstroz ilavesi</h2>
+<div class="row"><label>Torba (mL)<input id="dv" type="number" inputmode="decimal" step="any" value="500"></label>
+<label>Hedef (%)<input id="dt" type="number" inputmode="decimal" step="any" value="2.5"></label>
+<label>Stok (%)<input id="ds" type="number" inputmode="decimal" step="any" value="50"></label></div>
+<div id="r5" class="res"></div></div>
+</section>
+
+<div class="n" style="padding:0 4px">Referans amaçlı hesaplayıcıdır. Dozları güncel formüler, ürün prospektüsü ve hastanın durumuyla (renal/hepatik fonksiyon, dehidrasyon, komorbidite) doğrula; son kararı klinisyen verir.</div>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)},sp="dog";
+// [ad, mg/mL, köpek[lo,hi], kedi[lo,hi], not]
+var D=[
+['#Analjezik ve NSAİİ'],
+["Meloksikam",5,[0.1,0.2],[0.05,0.2],"Köpek: ilk gün 0.2, sonra 0.1 mg/kg. Kedide kısa süreli/tek doz. Dehidrasyon, hipovolemi, renal ve GİS riskinde kullanma; steroid ile birlikte verme."],
+['Karprofen',50,[2.2,4.4],[0,0],'Köpek 4.4 mg/kg q24s veya 2.2 mg/kg q12s. Kedide kullanma. Renal/hepatik/GİS riskinde kaçın; steroidle birlikte verme.'],
+['Robenakoksib',20,[2,2],[1,2.4],'Enj. 20 mg/mL SC q24s, en fazla 3 gün (kedi enj. 2 mg/kg). Hipovolemide kullanma.'],
+['Firokoksib',57,[5,5],[0,0],'PO q24s, tablet 57 mg. Kedide kullanma.'],
+['Metamizol (dipiron %50)',500,[25,50],[10,25],'IV çok yavaş (hipotansiyon), IM/SC q8s. Antipiretik, spazmolitik. Kan diskrazisi ve renal riskte dikkat.'],
+['Parasetamol (IV 10 mg/mL)',10,[10,15],[0,0],'Köpek IV infüzyon/PO q8s. Kedide KONTRENDİKE (methemoglobinemi).'],
+['Tolfenamik asit %4',40,[4,4],[4,4],'SC/PO q24s x 3 gün. Renal, GİS ve hipovolemi riskinde kaçın.'],
+['Ketoprofen',100,[1,2],[1,2],'İlk gün 2, sonra 1 mg/kg SC/IM q24s, en fazla 3-5 gün. Renal/hepatik/GİS riskinde kaçın.'],
+['#Gastrointestinal'],
+["Maropitant",10,[1,1],[1,1],"SC/IV q24s. IV yavaş ver."],
+["Metoklopramid",5,[0.2,0.5],[0.2,0.5],"SC/IM q6-8s. GİS obstrüksiyonunda kontrendike. CRI tercih edilebilir (Seruma ilaç sekmesi)."],
+["Ondansetron",2,[0.1,0.2],[0.1,0.2],"Yavaş IV q8-12s."],
+["Famotidin",10,[0.5,1],[0.5,1],"Yavaş IV q12-24s (böbrek yetmezliğinde doz azalt)."],
+["Pantoprazol",4,[1,1],[1,1],"Yavaş IV q24s; sulandırma sonrası konsantrasyon ürüne göre."],
+['Omeprazol',20,[0.7,1.5],[0.7,1],'PO q12-24s, kapsül 20 mg.'],
+['Loperamid',2,[0.1,0.2],[0,0],'Köpek PO q8-12s. MDR1 varyantlı ırklarda (Collie vb.) ve enfeksiyöz/hemorajik diyarede kullanma. Kedide kullanma.'],
+['Ursodeoksikolik asit',250,[10,15],[10,15],'PO q24s, tablet 250 mg. Safra yolu obstrüksiyonunda kullanma.'],
+['Sisaprid',5,[0.1,0.5],[0.1,0.5],'PO q8-12s, tablet. Mekanik obstrüksiyonda kullanma; QT uzaması.'],
+['Misoprostol',0.2,[0.002,0.005],[0,0],'Köpek PO q8-12s, tablet 0.2 mg (200 mcg). NSAİİ ülseri; gebelikte kontrendike.'],
+['#Antibiyotikler'],
+["Ampisilin",100,[20,40],[20,40],"IV q8s. Sulandırma hacmine göre konsantrasyonu düzelt."],
+["Sefazolin",100,[20,30],[20,30],"Periop. ~22 mg/kg IV, uzayan cerrahide 90 dk'da bir tekrar."],
+["Enrofloksasin",50,[5,20],[2.5,5],"Kedi: maks 5 mg/kg/gün (retina toksisitesi). IV bolus yapma, seyrelterek yavaş ver."],
+["Metronidazol",5,[10,15],[10,15],"IV infüzyon q12s."],
+['Amoksisilin LA (%15)',150,[15,15],[15,15],'SC/IM q48s (uzun etkili). Penisilin alerjisinde kullanma.'],
+['Amoksisilin-klavulanat enj. (kombine)',175,[8.75,8.75],[8.75,8.75],'SC q24s, kombine mg (140+35 mg/mL RTU), 3-5 gün.'],
+['Amoksisilin-klavulanat PO (kombine)',62.5,[12.5,25],[12.5,25],'PO q12s, kombine mg/kg. Süspansiyon 62.5 mg/mL veya tablet mg değeri.'],
+['Ampisilin-sulbaktam',100,[20,30],[20,30],'IV yavaş q6-8s, kombine mg/kg. Sulandırmaya göre konsantrasyonu düzelt.'],
+['Sefaleksin',50,[22,30],[22,30],'PO q12s. Süspansiyon 50 mg/mL. Piyoderma 3-4 hafta.'],
+['Sefovesin (Convenia)',80,[8,8],[8,8],'SC tek doz, etki yaklaşık 14 gün. Beta-laktam alerjisinde kullanma.'],
+['Seftriakson',100,[25,50],[25,50],'IV/IM/SC q12-24s. 1 g/10 mL = 100 mg/mL. Kalsiyumlu sıvılarla karıştırma.'],
+['Gentamisin',40,[6,10],[5,8],'IV/IM/SC q24s. Nefro/ototoksik: önce hidrasyon, NSAİİ ve furosemid ile dikkat, sedimenti izle.'],
+['Amikasin',250,[15,30],[10,14],'IV/IM/SC q24s. Nefrotoksik, hidrasyon şart.'],
+['Marbofloksasin',100,[2,5.5],[2,5.5],'SC/PO q24s. Enj. %10.'],
+['Pradofloksasin',25,[3,4.5],[5,7.5],'PO q24s, süspansiyon 25 mg/mL. Büyüme çağındaki hayvanda kullanma.'],
+['Doksisiklin',10,[5,10],[5,10],'PO q12s. Kedide tabletten sonra su/yaş mama ver (özofajit, striktür). Süspansiyon 10 mg/mL.'],
+['Klindamisin',150,[5.5,11],[5.5,11],'IM/PO q12s (alternatif 11-33 mg/kg q24s). Enj. 150 mg/mL, oral damla 25 mg/mL.'],
+['Azitromisin',40,[5,10],[5,10],'PO q24s. Süspansiyon 40 mg/mL.'],
+['Trimetoprim-sülfametoksazol',48,[15,30],[15,30],'PO q12s, kombine mg/kg. Süspansiyon 48 mg/mL. Doberman hipersensitivitesi, KCS riski.'],
+['Vankomisin',50,[15,15],[15,15],'IV infüzyon 30-60 dk, q8s. MRSA/MRSP için, kültüre göre.'],
+['Meropenem',50,[8,12],[8,12],'SC/IV q8-12s. Rezerv ajan, antibiyogram gerektirir.'],
+['Oksitetrasiklin %5',50,[5,10],[5,10],'IV çok yavaş (seyreltilmiş) veya IM q12-24s. Böbrek yetmezliği, gebelik ve büyüme çağında kaçın; IV bolus verme (kardiyak depresyon). IM ağrılı.'],
+['Oksitetrasiklin LA %20',200,[20,20],[20,20],'IM/SC tek doz, 3-4 gün sonra tekrar edilebilir. Esas olarak büyük hayvan ruhsatlı, küçük hayvanda off-label; enjeksiyon yeri reaksiyonu.'],
+['Tilosin %20',200,[10,10],[10,10],'IM q12-24s. Makrolid; GİS ve solunum enfeksiyonları. IV verme.'],
+['Prokain penisilin G (IU)',300000,[20000,40000],[20000,40000],'Birim IU/kg ve IU/mL; çıktıdaki mg = IU. IM q24s. Alerji ve prokain reaksiyonu riski.'],
+['Sefotaksim',100,[20,50],[20,50],'IV/IM q6-8s. Sulandırmaya göre konsantrasyonu düzelt.'],
+['Kloramfenikol',100,[40,50],[12.5,20],'Köpek IV/PO q8s, kedi q12s. Kemik iliği supresyonu; uygulayıcı için eldiven.'],
+['Linkomisin',100,[10,22],[10,22],'IM/PO q12s. Klindamisine benzer; kolit riski.'],
+['Amoksisilin PO',50,[10,20],[10,20],'PO q12s. Süspansiyon 50 mg/mL.'],
+['#Antifungal ve antiviral'],
+['İtrakonazol',10,[5,10],[5,10],'PO q12-24s, yağlı yemekle. Solüsyon 10 mg/mL. Hepatotoksik, ALT izle.'],
+['Flukonazol',2,[5,10],[5,10],'IV (2 mg/mL) veya PO q12-24s. Renal atılım, böbrek yetmezliğinde azalt.'],
+['Famsiklovir (felin herpesvirüs)',50,[0,0],[40,90],'Yalnızca kedi, PO. 40 mg/kg q12s veya 90 mg/kg q8s. Kompunde süspansiyon; tablet ise mg/tablet gir. Böbrek yetmezliğinde azalt.'],
+['Oseltamivir (CPV)',6,[2,2],[0,0],'Köpek PO q12s x 5 gün, süspansiyon 6 mg/mL. Kanıt sınırlı; destek tedavi temeldir.'],
+['Felin interferon omega (MU)',10,[2.5,2.5],[1,1],'Doz MU/kg, konsantrasyon MU/mL; çıktıdaki mg = MU. Köpek CPV 2.5 MU/kg IV q24s x 3 gün. Kedi FeLV/FIV 1 MU/kg SC q24s x 5 gün.'],
+['GS-441524 (FIP)',15,[0,0],[4,10],'Kedi SC q24s, 84 gün. Efüzyonlu 4, oküler 6-8, nörolojik 8-10 mg/kg. Konsantrasyon ürüne göre (15-20 mg/mL). Enjeksiyon yeri nekrozu: bölge değiştir. ALT, üre, protein izle.'],
+['Molnupiravir (FIP alternatif)',200,[0,0],[10,15],'Kedi PO q12s, 84 gün, kapsül 200 mg (çıktı = adet). Hematolojik takip.'],
+['#Antiparaziter'],
+['Fenbendazol',100,[50,50],[50,50],'PO q24s x 3-5 gün. %10 süspansiyon = 100 mg/mL.'],
+['Prazikuantel enj.',56.8,[5,5.7],[5,5.7],'SC/IM tek doz (sestod).'],
+['İvermektin (demodikoz)',10,[0.3,0.6],[0,0],'Köpek PO/SC q24s. MDR1 (ABCB1) testi şart; Collie, Shetland, Avustralya Çoban vb. kaçın. Doz kademeli artır.'],
+['İmidokarb dipropiyonat (babesiosis)',120,[5,6.6],[0,0],'Köpek IM/SC, 14 gün arayla 2 doz. Kolinerjik yan etki için önce atropin (0.02-0.04 mg/kg) veya glikopirrolat.'],
+['Toltrazuril',50,[10,10],[10,15],'PO q24s x 3 gün. Kokzidiyoz. %5 solüsyon 50 mg/mL.'],
+['#Kardiyovasküler ve diüretik'],
+["Furosemid",10,[1,4],[1,2],"IV/IM. Akut KKY: köpek 2 mg/kg. Dehidrasyon ve elektrolit takibi."],
+['Pimobendan',5,[0.25,0.25],[0.25,0.25],'PO q12s, aç karnına, tablet mg değerini gir. Kedide off-label.'],
+['Enalapril',5,[0.25,0.5],[0.25,0.5],'PO q12-24s, tablet. Renal fonksiyon ve K+ izle.'],
+['Benazepril',5,[0.25,0.5],[0.25,0.5],'PO q24s, tablet.'],
+['Spironolakton',25,[1,2],[1,2],'PO q12-24s. Kedide yüz dermatiti; K+ ve renal izle.'],
+['Diltiazem (IV)',5,[0.1,0.25],[0.1,0.25],'IV 2-5 dk yavaş. Hipotansiyon, AV blok; beta blokerle dikkat. PO köpek 0.5-1.5 mg/kg q8s.'],
+['Amlodipin',2.5,[0.1,0.5],[0.1,0.25],'PO q24s. Kedide hipertansiyon: 0.625 mg/kedi ile başla.'],
+['Atenolol',25,[0.25,1],[1,2],'PO q12-24s. Astım ve AV blokta kullanma; ani kesme.'],
+['Lidokain IV (ventriküler aritmi)',20,[1,2],[0.25,0.75],'Yavaş IV bolus, gerekirse CRI. Kedi hassas, düşük doz.'],
+['Klopidogrel',75,[1,2],[3,5],'PO q24s, tablet 75 mg (kedi 18.75 mg/kedi). Tromboemboli profilaksisi; kanama riski.'],
+['Hidralazin',25,[0.5,2],[0,0],'Köpek PO q12s, titre et; hipotansiyon izle.'],
+['#Kortikosteroid, alerji ve immünsüpresif'],
+["Deksametazon",2,[0.1,0.2],[0.1,0.2],"Konsantrasyon ürüne göre 2 veya 4 mg/mL. NSAİİ ile birlikte verme."],
+['Prednizolon',5,[0.5,2],[0.5,2],'PO q12-24s. Antiinflamatuar 0.5-1, immünsüpresif 2 mg/kg/gün. Kedide prednizon yerine prednizolon. Tablet 5/20 mg.'],
+['Siklosporin',100,[5,7.5],[5,7],'PO q24s, aç karnına. Atopica 100 mg/mL.'],
+['Oklasitinib (Apoquel)',5.4,[0.4,0.6],[0,0],'PO q12s en fazla 14 gün, sonra q24s. Tablet 3.6/5.4/16 mg. 12 ay altı, demodikoz ve neoplazi öyküsünde dikkat.'],
+['Difenhidramin',50,[1,2],[1,2],'IM/SC q8-12s. Anafilaksi ve transfüzyon premedikasyonu.'],
+['Metilprednizolon (PO)',4,[0.4,0.8],[0.4,0.8],'PO q12-24s, tablet 4 mg. Prednizolondan yaklaşık 1.25 kat potent.'],
+['Azatiyoprin',50,[1,2],[0,0],'Köpek PO q24s, sonra gün aşırı. Kedide KONTRENDİKE (kemik iliği). CBC ve karaciğer izle.'],
+['Klorambusil',2,[0.1,0.2],[0.1,0.2],'PO q24-48s, tablet 2 mg. Kemik iliği supresyonu, CBC izle.'],
+['#Acil ve antidot'],
+["Atropin",0.5,[0.02,0.04],[0.02,0.04],"IV/IM/SC. Bradikardi/premed."],
+["Adrenalin",1,[0.01,0.01],[0.01,0.01],"CPR düşük doz 0.01 mg/kg IV. 1:10 000 (0.1 mg/mL) seyreltip kullan; konsantrasyonu buna göre gir."],
+['Naloksan',0.4,[0.01,0.04],[0.01,0.04],'IV/IM. Etki 30-60 dk, renarkotizasyon için tekrar.'],
+['Flumazenil',0.1,[0.01,0.01],[0.01,0.01],'IV. Benzodiazepin antagonisti.'],
+['Atipamezol',5,[0.05,0.2],[0.05,0.2],'IM. Medetomidin/deksmedetomidin antagonisti; hızlı IV hipotansiyon yapabilir.'],
+['Kalsiyum glukonat %10',100,[50,150],[50,150],'IV 10-20 dk, EKG ile; bradikardide dur. Hipokalsemi, hiperkalemi. Ekstravazasyon nekroz yapar.'],
+['Dekstroz %50 (hipoglisemi)',500,[250,500],[250,500],'Yarı yarıya seyrelterek (%25) yavaş IV. Sonrasında dekstroz CRI ve glukoz takibi.'],
+['Vitamin K1',10,[1.5,5],[1.5,5],'SC q12s (antikoagülan rodentisit 3-6 hafta). IV verme (anafilaksi).'],
+['Traneksamik asit',100,[10,15],[10,15],'IV yavaş q8s. Renal atılım.'],
+['Mannitol %20',200,[500,1000],[500,1000],'IV 15-20 dk. Hipovolemi/dehidrasyonda kullanma. İntrakraniyal basınç artışı.'],
+['N-asetilsistein (asetaminofen)',200,[70,140],[70,140],'İlk 140 mg/kg IV (%5 e seyreltilmiş, filtreli), sonra 70 mg/kg q6s x 7 doz.'],
+['Terbutalin',0.5,[0.01,0.01],[0.01,0.01],'SC/IM. Akut bronkospazm, kedi astımı.'],
+['Aminofilin',24,[4,10],[4,6],'Yavaş IV (en az 20 dk) veya IM. Taşikardi, aritmi, nöbet eşiği; renal/hepatik yetmezlikte azalt.'],
+['Doksapram',20,[1,5],[1,5],'IV. Solunum stimülanı, geçici; aritmi/hipertansiyon riski.'],
+['#Sedasyon ve anestezi'],
+["Diazepam",5,[0.25,1],[0.25,1],"IV bolus. IM kullanma (emilim düzensiz). Status epileptikus: 0.5-1 mg/kg."],
+["Midazolam",5,[0.1,0.5],[0.1,0.5],"IV/IM."],
+["Ketamin",100,[2,10],[2,10],"Mutlaka benzodiazepin veya α2 agonist ile kombine. HCM ve üriner obstrüksiyonda dikkat."],
+["Propofol",10,[2,6],[2,6],"Etkiye göre titre et, yavaş IV. Kedide tekrarlayan kullanımda Heinz body riski."],
+["Deksmedetomidin",0.5,[0.002,0.01],[0.005,0.02],"IM/IV. 1 µg/kg = 0.001 mg/kg. Kardiyovasküler hastada dikkat."],
+["Medetomidin",1,[0.005,0.02],[0.01,0.04],"IM/IV. Kardiyovasküler hastada dikkat."],
+['Ksilazin %2',20,[0.5,1.1],[0.5,1.1],'IM/IV. Kusma (kedi), bradikardi, hipotansiyon; kardiyak ve ASA III+ hastada kullanma.'],
+['Asepromazin',10,[0.01,0.05],[0.02,0.05],'IM/IV/SC, en fazla 3 mg/hayvan. Analjezik değil; hipotansiyon. Boxer ve MDR1 ırklarında düşük doz, epilepside kaçın.'],
+['Etomidat',2,[0.5,2],[0.5,1.5],'IV titre. Kardiyovasküler stabil; adrenal supresyon, miyoklonus (premedikasyon).'],
+['Tiletamin-zolazepam (kombine)',50,[3,10],[5,12],'IM/IV, kombine mg/kg. 250 mg flakon 5 mL ile = 50 mg/mL. Kalp ve böbrek hastasında dikkat.'],
+['Glikopirrolat',0.2,[0.005,0.01],[0.005,0.01],'IM/IV/SC. Kan-beyin bariyerini geçmez.'],
+['Lidokain %2 (lokal, maksimum)',20,[2,8],[1,4],'Toplam üst sınır: köpek 8, kedi 4 mg/kg. Aspirasyon yap, intravasküler verme.'],
+['Bupivakain %0.5 (lokal/epidural)',5,[1,2],[1,1.5],'Toplam üst sınır yaklaşık 2 mg/kg. IV verme (kardiyotoksik).'],
+['Tiyopental %2.5',25,[8,12],[8,12],'IV yavaş, etkiye göre titre; perivasküler verme (nekroz). Greyhound ve hipoalbuminemide düşük doz.'],
+['Alfaksalon',10,[1.5,3],[2,5],'IV titre; premedikasyon varsa düşük doz.'],
+['Neostigmin',0.5,[0.02,0.04],[0.02,0.04],'IV/IM. Nöromüsküler blok antagonisti; atropin veya glikopirrolat ile birlikte (bradikardi).'],
+['#Opioid analjezikler'],
+["Butorfanol",10,[0.2,0.4],[0.2,0.4],"Hafif-orta ağrı, sedasyon."],
+["Buprenorfin",0.3,[0.01,0.02],[0.01,0.03],"IV/IM; kedide oral transmukozal da etkili."],
+["Metadon",10,[0.2,0.5],[0.1,0.3],"IV/IM/SC. Tam μ agonist."],
+["Fentanil (bolus)",0.05,[0.002,0.005],[0.002,0.005],"2-5 µg/kg IV; solunum depresyonuna hazır ol."],
+["Tramadol",50,[2,5],[1,2],"Kedide düşük doz; tek başına yetersiz analjezi."],
+['Morfin',10,[0.2,1],[0.1,0.2],'IM/SC; IV hızlı verme (histamin salınımı). Kedide düşük doz, disfori.'],
+['Petidin (meperidin)',50,[3,5],[3,5],'IM/SC; kısa etkili, IV verme.'],
+['#Nörolojik ve antiepileptik'],
+['Fenobarbital',30,[2,3],[1.5,2.5],'PO q12s idame, tablet. 2 hafta sonra serum seviyesi (15-30 µg/mL); hepatotoksik. Status IV 2-4 mg/kg.'],
+['Levetirasetam',100,[20,60],[20,60],'PO/IV q8-12s. İdame 20 mg/kg q8s; yükleme/status 60 mg/kg IV. IV 100 mg/mL.'],
+['Gabapentin',100,[5,10],[5,10],'PO q8-12s, kapsül 100 mg. Böbrek yetmezliğinde azalt. Kedide sedasyon.'],
+['Amantadin',100,[3,5],[3,5],'PO q24s. Kronik/nöropatik ağrı adjuvanı. Böbrek yetmezliğinde dikkat.'],
+['Potasyum bromür',250,[30,40],[0,0],'Köpek PO q24s (bölünmüş). Kedide kullanma (astım). Serum seviyesi izle; pankreatit, sedasyon.'],
+['Zonisamid',100,[5,10],[5,10],'PO q12s, kapsül 100 mg.'],
+['İmepitoin',100,[10,30],[0,0],'Köpek PO q12s, tablet 100 mg.'],
+['Fluoksetin',20,[1,2],[0.5,1],'PO q24s, kapsül 20 mg. Davranış bozuklukları; MAOİ ile birlikte kullanma.'],
+['Metokarbamol',100,[20,60],[20,60],'IV yavaş veya PO q8s. Tremor ve kas spazmı.'],
+['#Üreme ve obstetri'],
+['Aglepriston',30,[10,10],[10,10],'SC, 24 saat arayla 2 doz (gebelik sonlandırma, ilk 45 gün). Enjeksiyon bölgesi reaksiyonu.'],
+['#Üriner ve renal'],
+['Fenilpropanolamin',25,[1,2],[0,0],'Köpek PO q8-12s, tablet. Hipertansiyon ve kardiyak hastada kullanma.'],
+['Telmisartan',4,[1,2],[1,2],'PO q24s (Semintra 4 mg/mL). Proteinüri/hipertansiyon; dehidrasyon ve renal izlem.'],
+['#Hematolojik ve destek'],
+['Demir dekstran',100,[10,20],[10,20],'IM q3-4 hafta, anemide. Enjeksiyon yeri lekelenmesi, anafilaksi riski.'],
+['#Endokrin ve hormon'],
+['İnsülin (NPH/lente, 40 IU/mL)',40,[0.25,0.5],[0.25,0.5],'Birim IU/kg; çıktıdaki mg = IU. SC q12s, düşük dozla başla, glukoz eğrisi ile titre et. U-40 enjektör kullan.'],
+['Metimazol (kedi)',5,[0,0],[0.5,1],'PO q12s, tablet 5 mg. T4, böbrek ve CBC izle.'],
+['Levotiroksin (köpek)',0.2,[0.02,0.02],[0,0],'PO q12s, aç karnına, tablet 0.2 mg. 4-6 saat sonra T4.'],
+['Trilostan',30,[2,6],[0,0],'Köpek PO q24s yemekle, kapsül 10/30/60 mg. ACTH stimülasyonu ile titre et.'],
+['DOCP (Zycortal)',25,[2.2,2.2],[0,0],'Köpek SC/IM q25-30 gün (Addison). Na/K takibi; glukokortikoid de gerekebilir.'],
+['İnsülin glarjin (U-100)',100,[0.25,0.5],[0.25,0.5],'IU/kg, çıktıdaki mg = IU. SC q12s, kedide ilk tercih; U-100 enjektör kullan.'],
+['Kabergolin',0.05,[0.005,0.005],[0.005,0.005],'PO q24s. Sahte gebelik ve gebelik sonlandırma. Galastop 50 µg/mL.']];
+// [ad, birim, lo, hi, mg/mL, not]
+var C=[
+["Fentanil","µg/kg/saat",2,5,0.05,"Yükleme: 2-5 µg/kg IV."],
+["Ketamin","µg/kg/dk",2,10,100,"Analjezik alt doz; 0.5 mg/kg yükleme ile başla."],
+["Lidokain (köpek)","µg/kg/dk",25,50,20,"Kedide kullanma (kardiyovasküler depresyon). Yükleme 1-2 mg/kg IV."],
+["Deksmedetomidin","µg/kg/saat",0.5,3,0.5,"Sedasyon/analjezi."],
+["Metoklopramid","mg/kg/gün",1,2,5,"GİS obstrüksiyonunda kullanma."],
+["Maropitant","µg/kg/saat",30,30,10,"1 mg/kg yükleme sonrası."],
+["Furosemid","mg/kg/saat",0.5,1,10,"Diürez takibi, elektrolit kontrolü."],
+["Dopamin","µg/kg/dk",2,10,40,"Önce hipovolemiyi düzelt. Alkali sıvılarla karıştırma."],
+["Dobutamin","µg/kg/dk",2,10,12.5,"Kedide düşük doz başla (nöbet riski)."],
+["Regüler insülin (DKA)","IU/kg/saat",0.05,0.1,100,"Set boyunca adsorbe olur: ilk ~50 mL'yi at. Glukoz ve K⁺ izle."],
+["Özel ilaç","µg/kg/dk",0,0,1,""]];
+var F={"µg/kg/dk":0.06,"µg/kg/saat":0.001,"mg/kg/saat":1,"mg/kg/gün":1/24,"IU/kg/saat":1};
+function fmt(n){if(!isFinite(n))return"–";if(n===0)return"0";if(n>=100)return n.toFixed(0);if(n>=10)return n.toFixed(1);if(n>=1)return n.toFixed(2);return String(+n.toPrecision(2))}
+function v(i){return parseFloat($(i).value)||0}
+function kg(){return v("kg")}
+function sv(k,x){try{localStorage.setItem(k,x)}catch(e){}}
+function ld(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function setDose(){var d=D[$("drug").value],r=d[sp=="dog"?2:3];$("dose").value=r[0];$("conc").value=d[1]}
+function setPre(){var c=C[$("pre").value];$("cu").value=c[1];$("cd").value=c[2];$("cc").value=c[4]}
+function calc(){
+var w=kg(),h="",d=D[$("drug").value],r=d[sp=="dog"?2:3],dose=v("dose"),c=v("conc");
+if(!w||!c){h="Kilo ve konsantrasyon gir."}else{var mg=dose*w;
+h='<div class="big">'+fmt(mg/c)+' mL</div><div><b>'+fmt(mg)+' mg</b> toplam ('+w+' kg × '+dose+' mg/kg)</div>';
+h+='<div class="n">Referans aralık: '+r[0]+'-'+r[1]+' mg/kg → '+fmt(r[0]*w/c)+'-'+fmt(r[1]*w/c)+' mL</div>';
+if(!r[1])h+='<div class=e>Bu tür için referans doz tanımlı değil (kontrendike veya veri yok).</div>';else if(dose>r[1]+1e-9||dose<r[0]-1e-9)h+='<div class="w">Doz referans aralığın dışında.</div>';
+if(mg/c<0.1)h+='<div class="w">Hacim 0.1 mL altında: stoku seyrelt (ör. 1:10 serum fizyolojik) ve insülin enjektörü kullan.</div>'}
+h+='<div class="n">'+d[4]+'</div>';$("r1").innerHTML=h;
+// CRI
+var cc=C[$("pre").value],u=$("cu").value,f=F[u],cd=v("cd"),sc=v("cc"),V=v("cv"),R=v("cr"),au=u.indexOf("IU")==0?"IU":"mg";h="";var nn=cc[5];
+if(!w||!sc||!V||!R||!cd){h="Kilo, doz, stok konsantrasyon, torba hacmi ve hız gir."}else{
+var rate=cd*f*w,hrs=V/R,tot=rate*hrs,vol=tot/sc;
+h='<div class="big">'+fmt(vol)+' mL stok</div><div>Torbaya <b>'+fmt(tot)+' '+au+'</b> ekle ('+V+' mL torba)</div>';
+h+='<div class="n">İlaç hızı: '+fmt(rate)+' '+au+'/saat · Son konsantrasyon: '+fmt(tot/V)+' '+au+'/mL · Torba süresi: '+fmt(hrs)+' saat · Damla (20/mL): '+fmt(R*20/60)+'/dk</div>';
+if(hrs>24)h+='<div class="w">Torba 24 saatten uzun gidiyor: stabilite ve steriliteyi gözet, torbayı ≤24 saatte bir yenile (hesabı yarım torba için tekrarla).</div>';
+if(vol>0.05*V)h+='<div class="w">Eklenecek hacim torbanın %5\'inden fazla: önce torbadan '+fmt(vol)+' mL sıvı çek, sonra ilacı ekle.</div>';
+if(vol<0.1)h+='<div class="w">Çekilecek hacim çok küçük: stoku önce seyrelt veya torbayı küçült.</div>';
+if(rate/w>0&&cd<cc[2]*0.999&&cc[2]>0||cd>cc[3]*1.001&&cc[3]>0)h+='<div class="w">Doz referans aralığın ('+cc[2]+'-'+cc[3]+' '+cc[1]+') dışında.</div>'}
+$("r2").innerHTML=h;$("n2").textContent=nn+" Hız değişirse (ör. sıvı hızı artarsa) ilaç dozu da orantılı değişir; hesabı güncelle.";
+// Sıvı
+if(!w){$("r3").innerHTML="Kilo gir."}else{
+var m=(sp=="dog"?132:80)*Math.pow(w,0.75),def=v("dh")/100*w*1000,hh=v("dhh")||1,og=v("og"),tr=def/hh+m/24+og/24,gs=v("gs"),gt=tr*gs/60;
+h='<div class="big">'+fmt(tr)+' mL/saat</div><div><b>'+fmt(gt)+' damla/dk</b> ('+gs+' damla/mL'+(gt>0?', ≈ 1 damla/'+fmt(60/gt)+' sn':'')+')</div>';
+h+='<div class="n">İdame: '+fmt(m)+' mL/gün ('+fmt(m/24)+' mL/saat; '+(sp=="dog"?"132":"80")+'×BW^0.75) · Açık: '+fmt(def)+' mL / '+hh+' saat'+(og?' · Kayıp: '+og+' mL/gün':'')+'</div>';
+h+='<div class="n">Şok bolusu: '+(sp=="dog"?"10-20":"5-10")+' mL/kg = '+fmt((sp=="dog"?10:5)*w)+'-'+fmt((sp=="dog"?20:10)*w)+' mL, 15-20 dk\'da, ardından yeniden değerlendir. Kalp/böbrek hastasında hızı düşür.</div>';$("r3").innerHTML=h}
+// KCl
+var kt=v("kt"),kv=v("kv"),kr=v("kr"),kc=v("kc");
+if(!kv||!kt){$("r4").innerHTML="Hedef ve torba hacmi gir."}else{var me=kt*kv/1000;
+h='<div class="big">'+fmt(me/kc)+' mL KCl</div><div>Torbaya <b>'+fmt(me)+' mEq</b> ekle → '+kt+' mEq/L</div>';
+if(w&&kr){var mr=kt*kr/1000/w;h+='<div class="n">K⁺ infüzyon hızı: '+fmt(mr)+' mEq/kg/saat (maks 0.5)</div>';
+if(mr>0.5)h+='<div class="e">0.5 mEq/kg/saat sınırı aşılıyor: sıvı hızını veya hedefi düşür. EKG ile izle.</div>'}
+h+='<div class="n">Ekleme sonrası torbayı çevir, karıştır. Etiketle. Bolus KCl asla verme.</div>';$("r4").innerHTML=h}
+// Dekstroz
+var dv=v("dv"),dt=v("dt"),ds=v("ds");
+if(!dv||!dt||ds<=dt){$("r5").innerHTML="Hedef %, stok %'den küçük olmalı."}else{var x=dv*dt/(ds-dt);
+$("r5").innerHTML='<div class="big">'+fmt(x)+' mL %'+ds+' dekstroz</div><div>Dekstrozsuz '+dv+' mL torbada → %'+dt+'</div><div class="n">Önce torbadan '+fmt(x)+' mL sıvı çek, sonra ekle. Hiperglisemi ve ozmolarite için glukoz izle; periferik venden %5 üzerini önerme.</div>'}
+}
+function kSug(){var k=v("k");if(!k)return;$("kt").value=k<2?80:k<=2.5?60:k<=3?40:k<=3.5?30:k<5.5?20:0}
+// Kurulum
+var ds_=$("drug");
+function build(q){q=(q||'').toLowerCase();var cur=ds_.value,g=null,p='';ds_.innerHTML='';D.forEach(function(d,i){if(d.length==1){p=d[0].slice(1);g=null;return}if(q&&(d[0]+' '+d[4]).toLowerCase().indexOf(q)<0)return;if(!g){g=document.createElement('optgroup');g.label=p;ds_.appendChild(g)}g.appendChild(new Option(d[0],i))});if(!ds_.options.length){build('');return}for(var j=0;j<ds_.options.length;j++)if(ds_.options[j].value==cur)ds_.value=cur}
+build('');
+C.forEach(function(c,i){$("pre").add(new Option(c[0],i))});
+Object.keys(F).forEach(function(u){$("cu").add(new Option(u,u))});
+document.addEventListener("input",function(e){if(e.target.id=="k")kSug();if(e.target.id=='q'){build(e.target.value);setDose()}if(e.target.id=="kg")sv("vd_kg",e.target.value);calc()});
+document.querySelectorAll(".seg button").forEach(function(b){b.onclick=function(){sp=b.dataset.sp;sv("vd_sp",sp);document.querySelectorAll(".seg button").forEach(function(x){x.classList.toggle("on",x==b)});setDose();calc()}});
+document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){document.querySelectorAll(".tabs button").forEach(function(x){x.classList.toggle("on",x==b)});document.querySelectorAll("section").forEach(function(s){s.classList.toggle("on",s.id==b.dataset.t)})}});
+var ss=ld("vd_sp");if(ss=="cat"){sp="cat";document.querySelectorAll(".seg button").forEach(function(x){x.classList.toggle("on",x.dataset.sp=="cat")})}
+var sk=ld("vd_kg");if(sk)$("kg").value=sk;
+var th=ld('vd_th')||'auto';
+function ap(){var r=document.documentElement;if(th=='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',th);$('tb').textContent=th=='dark'?'🌙 Koyu':th=='light'?'☀️ Açık':'◐ Otomatik'}
+$('tb').onclick=function(){th=th=='auto'?'light':th=='light'?'dark':'auto';sv('vd_th',th);ap()};
+ap();
+setDose();setPre();calc();
+try{var cv=document.createElement("canvas");cv.width=cv.height=180;var x=cv.getContext("2d");x.fillStyle="#0f766e";x.fillRect(0,0,180,180);x.fillStyle="#fff";x.font="bold 92px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("Rx",90,96);var l=document.createElement("link");l.rel="apple-touch-icon";l.href=cv.toDataURL("image/png");document.head.appendChild(l)}catch(e){}
+</script><script>if("serviceWorker" in navigator)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})</script>
+</body></html>
